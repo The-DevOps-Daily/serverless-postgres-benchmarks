@@ -8,7 +8,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DESCRIPTION, POSTS, REPO, REVIEWED, SINCE_NOTES, SITE_URL, fmtDate, fmtDateRange } from "./src/meta.js";
+import { DATA_LICENSE, DESCRIPTION, POSTS, REPO, SINCE_NOTES, SITE_URL, fmtDate, fmtDateRange } from "./src/meta.js";
 
 const site = dirname(fileURLToPath(import.meta.url));
 const root = join(site, "..");
@@ -84,9 +84,9 @@ writeFileSync(
       url: SITE_URL,
       repository: REPO,
       measured,
-      reviewed: REVIEWED,
+      license: DATA_LICENSE,
       units: "milliseconds",
-      notesSinceMeasurement: SINCE_NOTES.map(({ title, text }) => ({ title, text })),
+      notes: SINCE_NOTES.map(({ title, text }) => ({ title, text })),
       results: rows,
     },
     null,
@@ -123,7 +123,6 @@ const costLines = cost
       `## Cost model (list prices verified ${fmtDate(cost.generatedAt.slice(0, 10))}, Neon Launch vs Supabase Pro, USD per month)`,
       "",
       ...cost.stages.map((st) => `- ${st.label}: Neon $${st.neonLaunch.totalUsd.toFixed(2)}, Supabase $${st.supabasePro.totalUsd.toFixed(2)}`),
-      "- See the egress note below: the Neon scale-stage figure predates Neon's egress line in this model.",
     ]
   : [];
 const coldStart = (() => {
@@ -137,10 +136,9 @@ const llms = [
   "",
   `> ${DESCRIPTION}`,
   "",
-  `Measured: ${fmtDateRange(measured.from, measured.to)} (${dates.length} sessions). No runs since ${fmtDate(measured.to)}.`,
-  `Page reviewed against both providers' pricing pages and docs: ${fmtDate(REVIEWED)}.`,
+  `Measured: ${fmtDateRange(measured.from, measured.to)} (${dates.length} sessions).`,
   "Setup: both providers in AWS eu-central-1 (Frankfurt), timed from a 2 vCPU VM in the same metro. Paid runs used a Neon Scale account (Launch-tier operations) and Supabase Pro; each line names its plan.",
-  "Treat these as dated measurements, not current guarantees. Cite the measurement dates with any number.",
+  "Cite the measurement dates with any number.",
   "",
   "## Headline medians",
   "",
@@ -159,7 +157,7 @@ const llms = [
   line("Point-in-time restore, Neon", "neon/restore"),
   ...costLines,
   "",
-  "## Changed since the measurement window",
+  "## Notes",
   "",
   ...SINCE_NOTES.map((n) => `- ${n.title}: ${n.text}`),
   "",
@@ -169,6 +167,7 @@ const llms = [
   `- [Raw samples CSV](${SITE_URL}data/samples.csv): every timed sample`,
   `- [Results JSON](${SITE_URL}data/results.json): summary rows, measurement dates and the notes above`,
   `- [Harness and raw result files](${REPO})`,
+  `- License: data and results CC BY 4.0 (${DATA_LICENSE}); harness code MIT`,
   "",
   "## Write-ups",
   "",

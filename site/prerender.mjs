@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildSync } from "esbuild";
-import { DESCRIPTION, POSTS, REPO, REVIEWED, SITE_URL, TITLE } from "./src/meta.js";
+import { DATA_LICENSE, DESCRIPTION, POSTS, REPO, REVIEWED, SITE_URL, TITLE } from "./src/meta.js";
 
 const site = dirname(fileURLToPath(import.meta.url));
 const dist = join(site, "dist");
@@ -75,6 +75,7 @@ const dataset = {
   temporalCoverage: `${from}/${to}`,
   spatialCoverage: "AWS eu-central-1 (Frankfurt, Germany)",
   isAccessibleForFree: true,
+  license: DATA_LICENSE,
   measurementTechnique:
     "Management API calls and pg connections timed from a 2 vCPU VM in the same metro as both providers, repeated 5 to 50 times per operation; medians and p95 reported, raw samples published.",
   variableMeasured: [

@@ -462,18 +462,8 @@ html { scroll-behavior: smooth; }
 /* carbon ad slot */
 #ad-slot { margin-top: 28px; display: flex; justify-content: center; }
 
-/* dated notes: cost card recheck, changed-since list, downloads */
-.card-note {
-  margin: 14px 0 0;
-  padding: 12px 14px;
-  border: 1px solid var(--hairline);
-  border-left: 2px solid var(--amber);
-  border-radius: 10px;
-  font-size: 13px;
-  color: var(--text-dim);
-  max-width: 720px;
-}
-.card-note b { color: var(--text); font-weight: 500; }
+/* notes list, downloads */
+.card-sub a { color: var(--amber); text-decoration: none; }
 .since { margin: 0 0 22px; padding-left: 18px; max-width: 760px; }
 .since li { color: var(--text-dim); font-size: 13.5px; margin-bottom: 10px; }
 .since b { color: var(--text); font-weight: 500; }

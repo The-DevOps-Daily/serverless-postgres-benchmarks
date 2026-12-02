@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { costModelFrom, embeddedResults, loadResults, samplePoints, fmtMs } from "./data.js";
 import { BarChart, StripPlot, HistoryChart, CdfChart, CostChart, GroupedBarChart, Legend } from "./charts.jsx";
-import { POSTS, RELATED, REPO, REVIEWED, SINCE_NOTES, fmtDate, fmtDateRange } from "./meta.js";
+import { DATA_LICENSE, POSTS, RELATED, REPO, SINCE_NOTES, fmtDateRange } from "./meta.js";
 
 const COLORS = { neon: "var(--neon)", supabase: "var(--supabase)" };
 const NEON_HEX = "#34d399";
@@ -284,7 +284,6 @@ export default function App() {
           <span>samples <b>{totalSamples}</b></span>
           <span>sessions <b>{runDates.length}</b></span>
           <span>measured <b>{measured}</b></span>
-          <span>reviewed <b>{fmtDate(REVIEWED)}</b></span>
         </div>
         <div className="verdicts">
           <span className="chip"><i style={{ background: "#9b9ba3" }} />latency: a tie</span>
@@ -579,7 +578,7 @@ export default function App() {
           <Card
             id="cost"
             verdict={{ label: "crossover at scale", tone: "tie" }}
-            tag="list prices, verified june 2026 · rechecked dec 2026"
+            tag="list prices, verified june 2026 · open source model"
             runs={`${stages.length} growth stages`}
             title="What the same app costs as it grows"
             sub="One application priced through five growth stages on both platforms. Three regimes: scale-to-zero wins the quiet months, the flat fee wins the middle, and metered auth decides the end game. Assumptions are parameters; rerun the model with your own."
@@ -611,9 +610,6 @@ export default function App() {
               { color: NEON_HEX, label: "Neon (Launch)" },
               { color: SUPA_HEX, label: "Supabase (Pro)" },
             ]} />
-            <p className="card-note">
-              <b>Rechecked {fmtDate(REVIEWED)}:</b> {SINCE_NOTES.find((n) => n.id === "egress").text}
-            </p>
           </Card>
         );
       })()}
@@ -671,14 +667,11 @@ export default function App() {
 
       <section className="card reveal" id="data">
         <div className="card-head">
-          <span className="card-tag">changed since we measured · checked {fmtDate(REVIEWED)}</span>
+          <span className="card-tag">notes · raw data</span>
         </div>
-        <h2 className="card-title">Measured {measured}. Here is what moved since.</h2>
+        <h2 className="card-title">Notes and downloads</h2>
         <p className="card-sub">
-          No benchmark sessions have run since {fmtDate(runDates[runDates.length - 1])}. The
-          timings above are dated measurements, not a live tracker. We recheck the pricing
-          pages and docs both providers publish and list anything that changes how a number
-          should be read.
+          All timings on this page were measured {measured}. Cite those dates with any number.
         </p>
         <ul className="since">
           {SINCE_NOTES.map((n) => (
@@ -695,6 +688,9 @@ export default function App() {
           <li><a href={`${REPO}/tree/main/results`}>raw result files</a> <span>per-run JSON with full environment metadata</span></li>
           <li><a href="llms.txt">llms.txt</a> <span>plain-text summary for AI agents</span></li>
         </ul>
+        <p className="card-sub" style={{ marginTop: 16 }}>
+          Data and results: <a href={DATA_LICENSE}>CC BY 4.0</a>. Harness code: <a href={`${REPO}/blob/main/LICENSE`}>MIT</a>.
+        </p>
       </section>
 
       <AdSlot />

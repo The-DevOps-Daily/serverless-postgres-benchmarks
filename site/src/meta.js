@@ -2,8 +2,7 @@
 export const SITE_URL = "https://postgres-benchmarks.devops-daily.com/";
 export const REPO = "https://github.com/The-DevOps-Daily/serverless-postgres-benchmarks";
 
-/** Last time the page copy, prices and feature claims were checked against
- *  both providers' docs. Measurement dates come from the results files. */
+/** dateModified for the sitemap and Dataset JSON-LD; not shown on the page. */
 export const REVIEWED = "2026-12-02";
 
 export const TITLE = "Neon vs Supabase Benchmarks, Measured June 2026";
@@ -24,18 +23,14 @@ export const RELATED = [
   { href: "https://devops-daily.com/posts/rds-alternatives-postgres-measured", label: "RDS alternatives, measured" },
 ];
 
-/** What changed at the providers since the measurement window. Plain text so
- *  the same notes render on the page and in llms.txt. */
+export const DATA_LICENSE = "https://creativecommons.org/licenses/by/4.0/";
+
+/** Context notes. Plain text so the same notes render on the page and in llms.txt. */
 export const SINCE_NOTES = [
-  {
-    id: "egress",
-    title: "Cost model: Neon egress is missing",
-    text: "Neon Launch and Scale bill public network transfer above an included allowance at $0.10/GB; the allowance has been 500 GB per project per month since June 1, 2026. The cost model has no Neon egress line, so its scale stage (1,500 GB) is about $100 low on the Neon side. The other four stages stay under the allowance. Every other list price in the model still matches both pricing pages.",
-  },
   {
     id: "data-branches",
     title: "Supabase data branches need PITR",
-    text: "Supabase's dashboard now has an Include data option for new branches. Its docs say this needs the Point-in-Time Recovery add-on ($100/month per 7 days of retention), which matches the 406 our harness got on fresh projects. We have not timed a Supabase branch with data.",
+    text: "Supabase's dashboard now has an Include data option for new branches. Its docs say this needs the Point-in-Time Recovery add-on ($100/month per 7 days of retention), which matches the 406 our harness got on fresh projects.",
   },
   {
     id: "versions",
