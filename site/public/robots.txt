@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://postgres-benchmarks.devops-daily.com/sitemap.xml

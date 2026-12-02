@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node copy-results.mjs",
+    "predev": "node copy-results.mjs && node export-data.mjs",
     "dev": "vite",
-    "prebuild": "node copy-results.mjs",
+    "prebuild": "node copy-results.mjs && node export-data.mjs",
     "build": "vite build && node prerender.mjs",
     "preview": "vite preview",
     "snapshot": "node build-snapshot.mjs"
