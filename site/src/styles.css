@@ -461,3 +461,25 @@ html { scroll-behavior: smooth; }
 
 /* carbon ad slot */
 #ad-slot { margin-top: 28px; display: flex; justify-content: center; }
+
+/* dated notes: cost card recheck, changed-since list, downloads */
+.card-note {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-left: 2px solid var(--amber);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--text-dim);
+  max-width: 720px;
+}
+.card-note b { color: var(--text); font-weight: 500; }
+.since { margin: 0 0 22px; padding-left: 18px; max-width: 760px; }
+.since li { color: var(--text-dim); font-size: 13.5px; margin-bottom: 10px; }
+.since b { color: var(--text); font-weight: 500; }
+.data-head { font-size: 14px; margin: 6px 0 10px; }
+.downloads { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.downloads li { font-size: 13.5px; color: var(--text-faint); overflow-wrap: anywhere; }
+.downloads a { font-family: var(--font-mono); color: var(--amber); text-decoration: none; margin-right: 8px; }
+.downloads a:hover { text-decoration: underline; }
+.reads a { color: var(--amber); text-decoration: none; }

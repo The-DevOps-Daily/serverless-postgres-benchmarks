@@ -24,10 +24,16 @@ export const NEON_PRICES = {
   // A branch's compute bills only while its endpoint is active.
   extraBranchPerMonthUsd: 1.5, // prorated hourly; beyond 10 included on Launch, 25 on Scale (verified 2026-06-11)
   restoreHistoryPerGbMonthUsd: 0.2,
+  // Rechecked 2026-12-02: all prices above unchanged. Public network transfer is
+  // billed beyond 500 GB per project per month at $0.10/GB (allowance raised from
+  // 100 GB on 2026-06-01). The model has no Neon egress line; see the site notes.
+  publicTransferIncludedGb: 500,
+  publicTransferPerGbUsd: 0.1,
 } as const;
 
 export const SUPABASE_PRICES = {
-  // https://supabase.com/pricing (verified 2026-06-10 via research pass)
+  // https://supabase.com/pricing (verified 2026-06-10 via research pass; all
+  // values below rechecked unchanged 2026-12-02)
   pro: {
     baseMonthlyUsd: 25, // per organization
     includedComputeCreditsUsd: 10,

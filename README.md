@@ -53,7 +53,9 @@ These benchmarks are open source on purpose: if something in the methodology loo
 
 ## Results
 
-See `results/` for raw data. Published write-ups based on this harness are listed in [RESULTS.md](results/README.md) as they land.
+The published runs were measured on 2026-06-10, 2026-06-11 and 2026-06-12 (AWS eu-central-1). Nothing has been rerun since; the dashboard lists what changed at either provider after that window, last checked 2026-12-02.
+
+See `results/` for raw data. The site build also publishes `data/summary.csv`, `data/samples.csv`, `data/results.json` and `llms.txt` generated from the same files. Published write-ups based on this harness are listed in [RESULTS.md](results/README.md) as they land.
 
 ## Coming soon
 

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { costModelFrom, embeddedResults, loadResults, samplePoints, fmtMs } from "./data.js";
 import { BarChart, StripPlot, HistoryChart, CdfChart, CostChart, GroupedBarChart, Legend } from "./charts.jsx";
+import { POSTS, RELATED, REPO, REVIEWED, SINCE_NOTES, fmtDate, fmtDateRange } from "./meta.js";
 
 const COLORS = { neon: "var(--neon)", supabase: "var(--supabase)" };
 const NEON_HEX = "#34d399";
 const SUPA_HEX = "#38bdf8";
-const REPO = "https://github.com/The-DevOps-Daily/serverless-postgres-benchmarks";
 
 /** Row count of the parent database every branch is taken from. A Neon branch
  *  carries all of them; a Supabase branch carries none (schema only). */
@@ -184,7 +184,7 @@ export default function App() {
   // upper band of the viewport.
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
-    const ids = ["latency", "branching", "scaling", "cost", "method"];
+    const ids = ["latency", "branching", "scaling", "cost", "method", "data"];
     const els = ids.map((id) => document.getElementById(id)).filter(Boolean);
     if (!els.length) return;
     const io = new IntersectionObserver(
@@ -222,6 +222,14 @@ export default function App() {
   const totalSamples = [...data.latest.values()].reduce((n, r) => n + r.samples.length, 0);
   const runDates = [...new Set([...data.history.values()].flatMap((e) => e.map((p) => p.date)))].sort();
   const anyResult = [...data.latest.values()][0];
+  const measured = fmtDateRange(runDates[0], runDates[runDates.length - 1]);
+  const postLinks = (list) =>
+    list.map((p, i) => (
+      <span key={p.href}>
+        {i > 0 && " · "}
+        <a href={p.href}>{p.label}</a>
+      </span>
+    ));
   const plans = [...new Set([...data.latest.values()].map((r) => r.env.plan).filter(Boolean))].join(" / ");
 
   const latencyRows = [
@@ -264,9 +272,10 @@ export default function App() {
         <p className="eyebrow">The DevOps Daily &middot; Serverless Postgres Benchmarks</p>
         <h1 className="title">Neon vs Supabase, measured<span className="accent">.</span></h1>
         <p className="lede">
-          Every number below is the median of repeated runs against real projects in the same
-          AWS region, timed from a client in the same metro. Raw samples ship in the repo;
-          nothing here is quoted from a pricing page.
+          Every timing below is the median of repeated runs against real projects in the same
+          AWS region, timed from a client in the same metro, between {measured}. Raw samples
+          ship in the repo and as downloads. Only the cost section uses list prices, and it
+          says which.
         </p>
         <div className="meta">
           <span>region <b>aws eu-central-1</b></span>
@@ -274,23 +283,17 @@ export default function App() {
           <span>plans <b>{plans}</b></span>
           <span>samples <b>{totalSamples}</b></span>
           <span>sessions <b>{runDates.length}</b></span>
-          <span>updated <b>{anyResult.generatedAt.slice(0, 10)}</b></span>
+          <span>measured <b>{measured}</b></span>
+          <span>reviewed <b>{fmtDate(REVIEWED)}</b></span>
         </div>
         <div className="verdicts">
           <span className="chip"><i style={{ background: "#9b9ba3" }} />latency: a tie</span>
           <span className="chip"><i style={{ background: NEON_HEX }} />create: neon by {((sc.stats.medianMs - nc.stats.medianMs) / 1000).toFixed(1)}s</span>
           <span className="chip"><i style={{ background: NEON_HEX }} />cold start: {fmtMs(cold.stats.phases.wakeQueryMs.medianMs)} wake</span>
-          <span className="chip"><i style={{ background: NEON_HEX }} />branching: neon only on free</span>
+          <span className="chip"><i style={{ background: NEON_HEX }} />branching: neon carries data</span>
         </div>
         <p className="reads" style={{ marginTop: 16, fontSize: 14, color: "var(--text-faint)" }}>
-          Read the write-ups:{" "}
-          <a href="https://devops-daily.com/posts/neon-vs-supabase-free-tier-benchmarks">free tiers</a>
-          {" · "}
-          <a href="https://devops-daily.com/posts/neon-vs-supabase-operational-benchmarks">operational benchmarks</a>
-          {" · "}
-          <a href="https://devops-daily.com/posts/neon-vs-supabase-scaling-costs">scaling costs</a>
-          {" · "}
-          <a href="https://devops-daily.com/comparisons/neon-vs-supabase">full comparison</a>
+          Read the write-ups: {postLinks(POSTS)}
         </p>
       </header>
 
@@ -301,6 +304,7 @@ export default function App() {
           ["scaling", "Scaling"],
           ["cost", "Cost"],
           ["method", "Method"],
+          ["data", "Data"],
         ].map(([id, label]) => (
           <a
             key={id}
@@ -377,7 +381,7 @@ export default function App() {
           tag="scale-to-zero wake"
           runs={`${cold.runs} runs`}
           title="Neon cold start"
-          sub="First query against a suspended compute. Docs say 300–500 ms typical."
+          sub="First query against a suspended compute. Neon's docs say a compute wakes within a few hundred milliseconds."
         >
           <StripPlot width={620} unit="ms" series={[
             { label: "", name: "wake query", samples: samplePoints(cold, "wakeQueryMs"), median: cold.stats.phases.wakeQueryMs.medianMs, color: COLORS.neon },
@@ -390,7 +394,7 @@ export default function App() {
         tag="copy-on-write · 100k-row parent"
         runs={`${branch.runs} runs`}
         title="Neon database branch, to queryable"
-        sub="A writable branch carrying the parent's full dataset. Supabase branching requires a paid plan and starts without data; it will appear here once the paid-tier runs land."
+        sub="A writable branch carrying the parent's full dataset. Supabase branching needs a paid plan and starts without data; the paid-tier face-off is further down."
       >
         <StripPlot series={[
           { label: "", name: "branch", samples: samplePoints(branch), median: branch.stats.medianMs, color: COLORS.neon },
@@ -464,7 +468,7 @@ export default function App() {
                 tag="paid-tier branching"
                 runs={`${nb.runs} + ${sb.runs} runs`}
                 title="Branch, to queryable"
-                sub="Neon branches arrive carrying the parent's 100k rows; Supabase branches copy schema and config only (their with-data API path requires pre-existing physical backups and refused every attempt on a fresh project). Every dot is one branch."
+                sub="Neon branches arrive carrying the parent's 100k rows; Supabase branches copy schema and config only (their with-data API path refused every attempt on a fresh project; Supabase's docs now say data branches need the PITR add-on). Every dot is one branch."
               >
                 <StripPlot series={[
                   { label: "Neon (with data)", samples: samplePoints(nb), median: nb.stats.medianMs, color: COLORS.neon },
@@ -575,7 +579,7 @@ export default function App() {
           <Card
             id="cost"
             verdict={{ label: "crossover at scale", tone: "tie" }}
-            tag="list prices, verified june 2026 · open source model"
+            tag="list prices, verified june 2026 · rechecked dec 2026"
             runs={`${stages.length} growth stages`}
             title="What the same app costs as it grows"
             sub="One application priced through five growth stages on both platforms. Three regimes: scale-to-zero wins the quiet months, the flat fee wins the middle, and metered auth decides the end game. Assumptions are parameters; rerun the model with your own."
@@ -607,6 +611,9 @@ export default function App() {
               { color: NEON_HEX, label: "Neon (Launch)" },
               { color: SUPA_HEX, label: "Supabase (Pro)" },
             ]} />
+            <p className="card-note">
+              <b>Rechecked {fmtDate(REVIEWED)}:</b> {SINCE_NOTES.find((n) => n.id === "egress").text}
+            </p>
           </Card>
         );
       })()}
@@ -654,12 +661,40 @@ export default function App() {
         </div>
         <div className="method-col">
           <h3>Raw samples, not averages</h3>
-          <p>Every operation runs 10 to 50 times. Charts show medians and p95; every individual sample is committed to the repo and visible on hover.</p>
+          <p>Every operation runs 5 to 50 times. Charts show medians and p95; every individual sample is committed to the repo and visible on hover.</p>
         </div>
         <div className="method-col">
           <h3>Reproducible by you</h3>
-          <p>The harness is ~600 lines of TypeScript. Bring your own API keys and <a href={REPO}>rerun the whole thing</a>; if your numbers disagree, open an issue.</p>
+          <p>The harness is ~1,200 lines of TypeScript. Bring your own API keys and <a href={REPO}>rerun the whole thing</a>; if your numbers disagree, open an issue.</p>
         </div>
+      </section>
+
+      <section className="card reveal" id="data">
+        <div className="card-head">
+          <span className="card-tag">changed since we measured · checked {fmtDate(REVIEWED)}</span>
+        </div>
+        <h2 className="card-title">Measured {measured}. Here is what moved since.</h2>
+        <p className="card-sub">
+          No benchmark sessions have run since {fmtDate(runDates[runDates.length - 1])}. The
+          timings above are dated measurements, not a live tracker. We recheck the pricing
+          pages and docs both providers publish and list anything that changes how a number
+          should be read.
+        </p>
+        <ul className="since">
+          {SINCE_NOTES.map((n) => (
+            <li key={n.id}>
+              <b>{n.title}.</b> {n.text}
+            </li>
+          ))}
+        </ul>
+        <h3 className="data-head">Download the data</h3>
+        <ul className="downloads">
+          <li><a href="data/summary.csv" download>summary.csv</a> <span>one row per provider, operation and run date</span></li>
+          <li><a href="data/samples.csv" download>samples.csv</a> <span>every timed sample</span></li>
+          <li><a href="data/results.json" download>results.json</a> <span>summary rows, measurement dates and these notes</span></li>
+          <li><a href={`${REPO}/tree/main/results`}>raw result files</a> <span>per-run JSON with full environment metadata</span></li>
+          <li><a href="llms.txt">llms.txt</a> <span>plain-text summary for AI agents</span></li>
+        </ul>
       </section>
 
       <AdSlot />
@@ -671,12 +706,10 @@ export default function App() {
           <a href={REPO}>The-DevOps-Daily/serverless-postgres-benchmarks</a>.
         </p>
         <p style={{ marginTop: 8 }}>
-          Full write-ups:{" "}
-          <a href="https://devops-daily.com/posts/neon-vs-supabase-free-tier-benchmarks">free tiers</a>
-          {" · "}
-          <a href="https://devops-daily.com/posts/neon-vs-supabase-operational-benchmarks">operational benchmarks</a>
-          {" · "}
-          <a href="https://devops-daily.com/posts/neon-vs-supabase-scaling-costs">scaling costs</a>
+          Full write-ups: {postLinks(POSTS)}
+        </p>
+        <p style={{ marginTop: 8 }}>
+          Related measured posts: {postLinks(RELATED)}
         </p>
       </footer>
     </main>

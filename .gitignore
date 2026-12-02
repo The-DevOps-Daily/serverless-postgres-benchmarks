@@ -6,3 +6,5 @@ dist/
 site/dist/
 site/public/results/
 site/snapshot.html
+site/public/data/
+site/public/llms.txt
